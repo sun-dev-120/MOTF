@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOTF CHOREOGRAPHY MUSEUM · 2021–2026</title>
+<meta name="description" content="MOTF 안무팀의 2021–2026 안무 작품을 연도별 전시관으로 둘러보는 3D 온라인 박물관 — MOTF CHOREOGRAPHY MUSEUM">
+<meta name="theme-color" content="#0b0907">
+<meta property="og:title" content="MOTF CHOREOGRAPHY MUSEUM · 2021–2026">
+<meta property="og:description" content="MOTF 안무팀의 2021–2026 안무 작품 229점 — 연도별 3D 전시관">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0907'/%3E%3Ctext x='32' y='43' font-family='Helvetica,Arial' font-size='30' font-weight='700' letter-spacing='-1' text-anchor='middle' fill='%23e7d6bc'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="app">
+
+  <canvas id="scene" aria-label="MOTF 3D 전시관"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 상단 HUD -->
+  <header id="hud" class="hud">
+    <div class="hud-left">
+      <a class="brand" href="#" id="brandHome" aria-label="로비로 이동">
+        <span class="brand-mark">MOTF</span>
+        <span class="brand-sub">CHOREOGRAPHY MUSEUM</span>
+      </a>
+      <div class="room-tag" id="roomTag">로비 · LOBBY</div>
+    </div>
+    <nav class="hud-right" aria-label="전시관 메뉴">
+      <label class="select-wrap">
+        <span class="sr-only">전시관 선택</span>
+        <select id="roomSelect" aria-label="전시관 선택"></select>
+        <span class="select-arrow" aria-hidden="true"></span>
+      </label>
+      <button id="btnList" class="hud-btn" type="button">
+        <span class="ico ico-grid" aria-hidden="true"></span><span class="label">리스트 보기</span>
+      </button>
+      <button id="btnHelp" class="hud-btn round" type="button" aria-label="조작법 안내">?</button>
+    </nav>
+  </header>
+
+  <!-- 하단 안내 문구 (처음 잠깐 표시) -->
+  <div id="hint" class="hint" aria-live="polite">
+    <span class="hint-desk">드래그로 시선 회전 · <b>WASD</b>/방향키 이동 · 액자 클릭 → YouTube</span>
+    <span class="hint-mobile">화면 드래그로 시선 회전 · 왼쪽 조이스틱 이동 · 액자 탭 → YouTube</span>
+  </div>
+
+  <!-- 호버 툴팁 -->
+  <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+
+  <!-- 모바일 조이스틱 -->
+  <div id="joystick" class="joystick" aria-hidden="true">
+    <div class="joy-base"><div class="joy-ring"></div><div class="joy-knob" id="joyKnob"></div></div>
+  </div>
+
+  <!-- 전환 페이드 -->
+  <div id="fade" class="fade" aria-hidden="true"></div>
+
+  <!-- 로딩 -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-mark">MOTF</div>
+      <div class="loader-sub">CHOREOGRAPHY MUSEUM · 2021–2026</div>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- 2D 리스트 뷰 -->
+  <section id="listView" class="list-view" hidden aria-label="전시작 리스트">
+    <div class="list-head">
+      <div class="list-title">
+        <div class="kicker">MOTF ARCHIVE · 2021–2026</div>
+        <h2>전시작 리스트 <span id="listCount" class="count"></span></h2>
+      </div>
+      <div class="list-tools">
+        <input id="listSearch" class="search" type="search" placeholder="아티스트 · 곡명 검색" autocomplete="off" aria-label="작품 검색">
+        <button id="listClose" class="icon-btn" type="button" aria-label="리스트 닫기">✕</button>
+      </div>
+    </div>
+    <div id="listChips" class="list-chips" role="tablist" aria-label="연도 선택"></div>
+    <div id="listGrid" class="list-grid"></div>
+  </section>
+
+  <!-- 조작법 -->
+  <section id="helpPanel" class="help-panel" hidden aria-label="조작법">
+    <button class="icon-btn help-close" id="helpClose" type="button" aria-label="닫기">✕</button>
+    <div class="kicker">HOW TO VISIT</div>
+    <h3>전시장 둘러보기</h3>
+    <div class="help-grid">
+      <div class="help-col">
+        <h4>PC</h4>
+        <ul>
+          <li><b>W A S D</b> / <b>방향키</b> — 이동</li>
+          <li><b>Shift</b> — 빠르게 걷기</li>
+          <li><b>마우스 드래그</b> — 시선 회전</li>
+          <li><b>휠</b> — 앞으로 / 뒤로</li>
+          <li><b>액자 클릭</b> — 작품 상세 · YouTube 이동</li>
+        </ul>
+      </div>
+      <div class="help-col">
+        <h4>모바일</h4>
+        <ul>
+          <li><b>화면 드래그</b> — 시선 회전</li>
+          <li><b>왼쪽 조이스틱</b> — 이동</li>
+          <li><b>액자 탭</b> — 작품 상세 · YouTube 이동</li>
+          <li><b>상단 드롭다운</b> — 전시관 바로 가기</li>
+        </ul>
+      </div>
+      <div class="help-col wide">
+        <h4>전시장 안내</h4>
+        <ul>
+          <li>로비 좌우의 <b>6개 연도 포털</b>에 다가가면 해당 연도 전시관으로 들어갑니다.</li>
+          <li>각 전시관 입구 쪽 <b>로비 도어</b>로 돌아갈 수 있습니다.</li>
+          <li>액자 명패에는 <b>아티스트 : 곡 명</b> 이 적혀 있습니다. 액자를 누르면 YouTube로 이어집니다.</li>
+          <li>한눈에 모아 보려면 우측 상단 <b>리스트 보기</b>를 누르세요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 작품 상세 모달 -->
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button class="icon-btn modal-close" id="mClose" type="button" aria-label="닫기">✕</button>
+      <div class="modal-media" id="mMedia">
+        <img id="mImg" alt="" loading="eager">
+        <div id="mNoThumb" class="no-thumb" hidden>
+          <div class="no-thumb-year" id="mNoYear"></div>
+          <div class="no-thumb-name" id="mNoName"></div>
+          <div class="no-thumb-label">링크 미확인 · 검색</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-kicker" id="mKicker"></div>
+        <h2 id="mTitle"></h2>
+        <p class="modal-sub" id="mSub"></p>
+        <div class="modal-actions">
+          <a id="mWatch" class="btn primary" target="_blank" rel="noopener noreferrer">YouTube에서 보기 <span aria-hidden="true">↗</span></a>
+          <button id="mGo" class="btn" type="button">전시관에서 이 작품 앞으로</button>
+        </div>
+        <div class="modal-nav">
+          <button id="mPrev" class="nav-btn" type="button">← 이전</button>
+          <span id="mIndex" class="modal-index"></span>
+          <button id="mNext" class="nav-btn" type="button">다음 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="webglFallback" class="webgl-fallback" hidden>
+    <div>
+      <h3>3D 전시관을 표시할 수 없습니다</h3>
+      <p>이 브라우저에서는 WebGL이 비활성화되어 있어 2D 리스트 보기로 안내합니다.</p>
+      <button id="fallbackList" class="btn primary" type="button">리스트 보기 열기</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="works.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
